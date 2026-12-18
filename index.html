@@ -143,6 +143,9 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 .tms{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tm{background:var(--card);border:1px solid var(--sp);border-radius:6px;padding:.2em .6em;font-size:.85rem;font-weight:600;min-height:32px;text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .tm.uhr{border-color:var(--line);font-weight:400}
+.btn.big{font-weight:700;font-size:1.05rem;padding:.55em 1.2em;min-height:46px;background:var(--ac);border-color:var(--ac);color:#15302B}
+.btn.big:hover{filter:brightness(1.05)}
+@media(max-width:700px){.rh>.row{width:100%}.rh .btn.big{flex:1 1 100%;order:-1}}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .extra{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .xbox{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px 10px;display:block;width:100%;align-self:start}
@@ -222,7 +225,7 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 </style>
 </head>
 <body>
-<header><div class="top"><h1>Rezepte <small>v0.6</small></h1><div class="nv"><nav><a href="#rezepte" id="n-list">Rezepte</a><a href="#einkauf" id="n-shop">Einkauf<span id="cartn"></span></a></nav><a href="#einstellungen" id="n-set" class="syn"><span id="syn">☁ Sync einrichten</span></a></div></div></header>
+<header><div class="top"><h1>Rezepte <small>v0.7</small></h1><div class="nv"><nav><a href="#rezepte" id="n-list">Rezepte</a><a href="#einkauf" id="n-shop">Einkauf<span id="cartn"></span></a></nav><a href="#einstellungen" id="n-set" class="syn"><span id="syn">☁ Sync einrichten</span></a></div></div></header>
 
 
 
@@ -233,7 +236,7 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 
 <script>
 {
-const VER='v0.6',KEY='rezepte.v1';
+const VER='v0.7',KEY='rezepte.v1';
 const CATS=['Vorspeise','Hauptspeise','Beilage','Dessert','Backen','Getränke','Saucen & Dips'];
 const MODES=['Ober-/Unterhitze','Umluft','Heißluft','Grill','Umluft + Grill','Pizzastufe','Höchste Stufe'];
 const RACKS=['','unten','Mitte','oben'];
@@ -335,7 +338,7 @@ function viewRecipe(id){
   :`<button class="xbox ed" data-ie="${k}"><h4>${l}</h4><p>${r[k]?esc(r[k]):'<span class="ph0">+ hinzufügen</span>'}</p></button>`).join('');
  app.innerHTML=`<a class="back" href="#rezepte">← Alle Rezepte</a>
  <div class="rh"><div><h2>${esc(r.title)}</h2><p class="sub">${esc(r.cat)}${(r.tags||[]).length?' · '+r.tags.map(esc).join(', '):''}</p></div>
- <div class="row"><button class="fav${r.fav?' on':''}" data-fav="${esc(r.id)}" aria-label="Favorit">${r.fav?'★':'☆'}</button><button class="ghost" data-act="pdf">Als PDF teilen</button><a class="ghost" href="#edit-${esc(r.id)}">Alles bearbeiten</a></div></div>
+ <div class="row"><button class="fav${r.fav?' on':''}" data-fav="${esc(r.id)}" aria-label="Favorit">${r.fav?'★':'☆'}</button><button class="btn big" data-cook="open">Kochmodus starten</button><button class="ghost" data-act="pdf">Als PDF teilen</button><a class="ghost" href="#edit-${esc(r.id)}">Alles bearbeiten</a></div></div>
  <div class="facts">${times}${tnew}<div class="fact total"><small>Gesamt</small><b>${esc(t.txt)}</b></div>${!ov.length&&ie!=='onew'?'<button class="fact add" data-ie="onew">+ Backofen</button>':''}</div>
  ${oven}
  <div class="rgrid"><section><div class="bh"><h3>Zutaten</h3>${ie==='ing'?'':'<button data-ie="ing">Bearbeiten</button>'}</div><div class="sb">${ing}</div></section>
