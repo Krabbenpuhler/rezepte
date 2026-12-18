@@ -215,7 +215,7 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 </style>
 </head>
 <body>
-<header><div class="top"><h1>Rezepte <small>v0.4</small></h1><div class="nv"><nav><a href="#rezepte" id="n-list">Rezepte</a><a href="#einkauf" id="n-shop">Einkauf<span id="cartn"></span></a></nav><a href="#einstellungen" id="n-set" class="syn"><span id="syn">☁ Sync einrichten</span></a></div></div></header>
+<header><div class="top"><h1>Rezepte <small>v0.5</small></h1><div class="nv"><nav><a href="#rezepte" id="n-list">Rezepte</a><a href="#einkauf" id="n-shop">Einkauf<span id="cartn"></span></a></nav><a href="#einstellungen" id="n-set" class="syn"><span id="syn">☁ Sync einrichten</span></a></div></div></header>
 
 
 
@@ -226,14 +226,15 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 
 <script>
 {
-const VER='v0.4',KEY='rezepte.v1';
-const CATS=['Vorspeise','Hauptspeise','Beilage','Dessert','Backen süß','Backen herzhaft','Getränke','Saucen & Dips'];
+const VER='v0.5',KEY='rezepte.v1';
+const CATS=['Vorspeise','Hauptspeise','Beilage','Dessert','Backen','Getränke','Saucen & Dips'];
 const MODES=['Ober-/Unterhitze','Umluft','Heißluft','Grill','Umluft + Grill','Pizzastufe','Höchste Stufe'];
 const RACKS=['','unten','Mitte','oben'];
 const SEED=[];
 let S={recipes:SEED,cart:[],checked:{},F:{},sort:'name',q:'',uhr:null,sc:'Rezept-Timer'};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.recipes))S=Object.assign(S,d)}catch(e){}
-const F=Object.assign({fav:[],cat:[],time:[],oven:[],tag:[]},S.F);S.F=F;
+const migrate=()=>S.recipes.forEach(r=>{const m=/^Backen (süß|herzhaft)$/.exec(r.cat||'');if(m){r.cat='Backen';r.tags=r.tags||[];if(!r.tags.includes(m[1]))r.tags.push(m[1])}});migrate();
+const F=Object.assign({fav:[],cat:[],time:[],oven:[],tag:[]},S.F);F.cat=F.cat.filter(c=>CATS.includes(c));S.F=F;
 let scale={},done={},draft=null,timers=[],cook=null,wl=null,actx=null,cur=()=>{},delArm=false,ie=null,fOpen=false;
 const hot=window.claude?.hot;
 const snap=()=>hot?.snapshot?.(()=>({draft,scale}));
@@ -494,7 +495,7 @@ async function sync(){
    else if(base&&base.sha===rem.sha)merged=local;
    else if(!base&&J(local.recipes)===J(SEED)&&!local.cart.length)merged=rd;
    else merged=m3(base?base.data:{},local,rd);
-   if(J(merged)!==J(local)){S.recipes=merged.recipes||[];S.cart=merged.cart||[];S.checked=merged.checked||{};store();rsafe()}
+   if(J(merged)!==J(local)){S.recipes=merged.recipes||[];migrate();S.cart=merged.cart||[];S.checked=merged.checked||{};store();rsafe()}
    const out=sdata();
    if(!rd||J(out)!==J(rd)){const w=await gh('PUT',{message:'Rezepte '+VER+' '+new Date().toISOString(),content:b64e(J(out)),...(rem?{sha:rem.sha}:{})});
     if(w.conflict)continue;lsSet(BK,{sha:w.content.sha,data:out})}
