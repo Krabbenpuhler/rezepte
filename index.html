@@ -225,7 +225,7 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 </style>
 </head>
 <body>
-<header><div class="top"><h1>Rezepte <small>v0.7</small></h1><div class="nv"><nav><a href="#rezepte" id="n-list">Rezepte</a><a href="#einkauf" id="n-shop">Einkauf<span id="cartn"></span></a></nav><a href="#einstellungen" id="n-set" class="syn"><span id="syn">☁ Sync einrichten</span></a></div></div></header>
+<header><div class="top"><h1>Rezepte <small>v0.8</small></h1><div class="nv"><nav><a href="#rezepte" id="n-list">Rezepte</a><a href="#einkauf" id="n-shop">Einkauf<span id="cartn"></span></a></nav><a href="#einstellungen" id="n-set" class="syn"><span id="syn">☁ Sync einrichten</span></a></div></div></header>
 
 
 
@@ -236,7 +236,7 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 
 <script>
 {
-const VER='v0.7',KEY='rezepte.v1';
+const VER='v0.8',KEY='rezepte.v1';
 const CATS=['Vorspeise','Hauptspeise','Beilage','Dessert','Backen','Getränke','Saucen & Dips'];
 const MODES=['Ober-/Unterhitze','Umluft','Heißluft','Grill','Umluft + Grill','Pizzastufe','Höchste Stufe'];
 const RACKS=['','unten','Mitte','oben'];
@@ -585,7 +585,6 @@ function parseRecipes(txt){const d=JSON.parse(txt);return Array.isArray(d)?d:Arr
 function addRecipes(txt){importTexts([txt],$('#bmsg'))}
 function mergeKeep(r,o){r.fav=o.fav;if(!(r.yield&&r.yield.n)&&o.yield)r.yield=o.yield;
  const ot=o.times||[];r.times=r.times.map(t=>{if(t.m==null){const x=ot.find(y=>y.l===t.l&&y.m!=null);if(x)return{...t,m:x.m}}return t});
- ot.forEach(t=>{if(t.m!=null&&!r.times.some(y=>y.l===t.l))r.times.push(t)});
  ['notes','variants'].forEach(k=>{if(!r[k]&&o[k])r[k]=o[k];else if(r[k]&&o[k]&&!r[k].includes(o[k])&&!o[k].includes(r[k]))r[k]=o[k]+'\n'+r[k]})}
 function importTexts(txts,m){let list=[];try{txts.forEach(t=>{const l=parseRecipes(t);if(!l)throw 0;list.push(...l)})}catch(e){list=null}if(m)m.hidden=false;
  if(!list||!list.length||!list.every(r=>r&&r.title&&Array.isArray(r.groups)&&Array.isArray(r.steps))){m.textContent='Das ist keine gültige Rezeptdatei.';m.className='st err';return}
