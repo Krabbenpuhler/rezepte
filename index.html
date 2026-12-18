@@ -51,6 +51,7 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 /* Übersicht */
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 .tools #q{flex:1 1 180px;width:auto}
+.file{cursor:pointer;text-align:center}
 #fbtn{display:none}
 .actv{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .actv:empty{display:none}
@@ -207,14 +208,14 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
  .syn{font-size:.85rem;padding:.2em .3em;width:1.75em;overflow:hidden;text-overflow:clip;flex:none;display:inline-block}
  main{padding:8px 8px 120px}
  input,select,textarea{font-size:16px!important}
- .tools .btn{flex:1 1 100%}
+ .tools .btn,.tools .file{flex:1 1 40%}
  .rh h2{font-size:1.35rem}
 }
 
 </style>
 </head>
 <body>
-<header><div class="top"><h1>Rezepte <small>v0.3</small></h1><div class="nv"><nav><a href="#rezepte" id="n-list">Rezepte</a><a href="#einkauf" id="n-shop">Einkauf<span id="cartn"></span></a></nav><a href="#einstellungen" id="n-set" class="syn"><span id="syn">☁ Sync einrichten</span></a></div></div></header>
+<header><div class="top"><h1>Rezepte <small>v0.4</small></h1><div class="nv"><nav><a href="#rezepte" id="n-list">Rezepte</a><a href="#einkauf" id="n-shop">Einkauf<span id="cartn"></span></a></nav><a href="#einstellungen" id="n-set" class="syn"><span id="syn">☁ Sync einrichten</span></a></div></div></header>
 
 
 
@@ -225,7 +226,7 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 
 <script>
 {
-const VER='v0.3',KEY='rezepte.v1';
+const VER='v0.4',KEY='rezepte.v1';
 const CATS=['Vorspeise','Hauptspeise','Beilage','Dessert','Backen süß','Backen herzhaft','Getränke','Saucen & Dips'];
 const MODES=['Ober-/Unterhitze','Umluft','Heißluft','Grill','Umluft + Grill','Pizzastufe','Höchste Stufe'];
 const RACKS=['','unten','Mitte','oben'];
@@ -274,7 +275,8 @@ function passes(r,skip){const q=S.q.trim().toLowerCase();if(q&&!hay(r).includes(
  return GROUPS.every(g=>g.k===skip||!F[g.k].length||F[g.k].some(v=>g.t(r,v)));}
 const nAct=()=>GROUPS.reduce((a,g)=>a+F[g.k].length,0);
 function viewList(){
- app.innerHTML=`<div class="tools"><input id="q" type="search" placeholder="Rezept, Zutat oder Schlagwort suchen" value="${esc(S.q)}" aria-label="Rezepte durchsuchen"><button class="ghost" id="fbtn" data-act="fopen">Filter</button><a class="btn" href="#neu">Rezept hinzufügen</a></div>
+ app.innerHTML=`<div class="tools"><input id="q" type="search" placeholder="Rezept, Zutat oder Schlagwort suchen" value="${esc(S.q)}" aria-label="Rezepte durchsuchen"><button class="ghost" id="fbtn" data-act="fopen">Filter</button><label class="ghost file" for="impl">Aus Datei hinzufügen</label><input type="file" id="impl" accept=".json,application/json" multiple hidden><a class="btn" href="#neu">Rezept hinzufügen</a></div>
+ <p id="lmsg" class="st" style="margin-top:8px" hidden></p>
  <div class="actv" id="actv"></div>
  <div class="lay"><aside id="fp" class="${fOpen?'open':''}" aria-label="Filter"><div class="fhead"><b>Filter</b><button class="rm" data-act="fclose" aria-label="Filter schließen">×</button></div><div class="fbody" id="fbody"></div><div class="ffoot"><button class="ghost" data-act="freset">Zurücksetzen</button><button class="btn" data-act="fclose" id="fshow"></button></div></aside>
  <section><div class="rhd"><b id="rc"></b><select id="sort" aria-label="Sortierung">${[['name','Name A–Z'],['zeit','Schnellste zuerst'],['neu','Zuletzt hinzugefügt']].map(([v,l])=>`<option value="${v}"${S.sort===v?' selected':''}>${l}</option>`).join('')}</select></div><div class="grid" id="grid"></div></section></div>`;
@@ -292,7 +294,7 @@ function updateList(){
  $('#grid').innerHTML=list.map(r=>{const t=total(r),o=ovenShort(r);
   return `<a class="card" href="#r-${esc(r.id)}"><div class="ct"><span class="cat">${esc(r.cat)}</span><button class="fav${r.fav?' on':''}" data-fav="${esc(r.id)}" aria-label="Favorit">${r.fav?'★':'☆'}</button></div>
   <h3>${esc(r.title)}</h3><div class="meta">${esc(t.txt)}${o?' · Ofen '+esc(o):''}</div>
-  ${(r.tags||[]).length?`<div class="tags">${r.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}</a>`}).join('')||(S.recipes.length?'<p class="empty">Keine Rezepte passen zu diesem Filter.</p>':'<p class="empty">Noch keine Rezepte. Lege oben mit „+ Neu“ eins an oder füge unter Sync → Sicherung eine Sicherung ein.</p>');
+  ${(r.tags||[]).length?`<div class="tags">${r.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}</a>`}).join('')||(S.recipes.length?'<p class="empty">Keine Rezepte passen zu diesem Filter.</p>':'<p class="empty">Noch keine Rezepte. Lade oben mit „Aus Datei hinzufügen“ eine Rezeptdatei oder lege mit „Rezept hinzufügen“ eins neu an.</p>');
  if(fid&&fid.startsWith('f-'))document.getElementById(fid)?.focus();
 }
 
@@ -528,11 +530,12 @@ function viewSet(){const c=SC||{};
 
 
 function parseRecipes(txt){const d=JSON.parse(txt);return Array.isArray(d)?d:Array.isArray(d.recipes)?d.recipes:d&&d.title?[d]:null}
-function addRecipes(txt){const m=$('#bmsg');let list;try{list=parseRecipes(txt)}catch(e){list=null}
+function addRecipes(txt){importTexts([txt],$('#bmsg'))}
+function importTexts(txts,m){let list=[];try{txts.forEach(t=>{const l=parseRecipes(t);if(!l)throw 0;list.push(...l)})}catch(e){list=null}if(m)m.hidden=false;
  if(!list||!list.length||!list.every(r=>r&&r.title&&Array.isArray(r.groups)&&Array.isArray(r.steps))){m.textContent='Das ist keine gültige Rezeptdatei.';m.className='st err';return}
  let neu=0,upd=0;list.forEach(r=>{r=JSON.parse(JSON.stringify(r));r.id=r.id||slug(r.title);r.added=r.added||Date.now();r.tags=r.tags||[];r.times=r.times||[];r.oven=r.oven||[];
   const i=S.recipes.findIndex(x=>x.id===r.id);if(i>=0){r.fav=S.recipes[i].fav;S.recipes[i]=r;upd++}else{S.recipes.push(r);neu++}});
- save();$('#imp').value='';const f=$('#impf');if(f)f.value='';
+ save();const ta=$('#imp');if(ta)ta.value='';if($('#grid'))updateList();
  m.className='st';m.textContent=[neu?neu+(neu===1?' Rezept':' Rezepte')+' hinzugefügt':'',upd?upd+' aktualisiert':''].filter(Boolean).join(', ')+'.';}
 /* ---------- Routing & Events ---------- */
 const rid=()=>location.hash.slice(3);
@@ -591,7 +594,7 @@ document.addEventListener('change',e=>{const d=e.target.dataset||{};
  if(d.f){const L=F[d.f],v=e.target.value;e.target.checked?L.includes(v)||L.push(v):L.splice(L.indexOf(v),1);store();updateList()}
  else if(d.ck!=null){if(e.target.checked)S.checked[d.ck]=true;else delete S.checked[d.ck];save();cur()}
  else if(e.target.id==='sort'){S.sort=e.target.value;store();updateList()}
- else if(e.target.id==='impf'){const f=e.target.files&&e.target.files[0];if(f)f.text().then(addRecipes)}
+ else if(e.target.id==='impf'||e.target.id==='impl'){const el=e.target,fs=[...(el.files||[])];if(fs.length)Promise.all(fs.map(f=>f.text())).then(t=>{importTexts(t,el.id==='impl'?$('#lmsg'):$('#bmsg'));el.value=''})}
  else if(e.target.id==='uhr'){S.uhr=e.target.checked;store()}
  else if(e.target.id==='scn'){S.sc=e.target.value.trim()||'Rezept-Timer';store()}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;updateList()}else if(e.target.closest('#ef'))readForm()});
