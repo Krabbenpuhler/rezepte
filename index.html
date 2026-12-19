@@ -64,7 +64,13 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 #fp fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:8px 0 10px}
 #fp fieldset:last-child{border:0}
 #fp legend{font:700 1rem Georgia,serif;padding:6px 0 2px}
-.fo{display:flex;align-items:center;gap:8px;min-height:34px;cursor:pointer;font-size:.95rem}
+.fo{display:flex;align-items:center;gap:8px;min-height:34px;cursor:pointer;font-size:.95rem;width:100%;text-align:left}
+.bx{width:1.15em;height:1.15em;flex:none;border:1.5px solid var(--mute);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:.8rem;font-weight:700;line-height:1}
+.fo.in .bx{background:var(--ck);border-color:var(--ck);color:var(--card)}
+.fo.ex .bx{background:var(--acc);border-color:var(--acc);color:#fff}
+.fo.ex span{text-decoration:line-through;color:var(--mute)}
+.fhint{margin:10px 0 0;font-size:.78rem;color:var(--mute)}
+.actv .exc{border-color:var(--acc);color:var(--acc)}
 .fo span{flex:1}.fo em{font-style:normal;color:var(--mute);font-size:.8rem}
 .fo.dim{opacity:.45}
 .fhead,.ffoot{display:none}
@@ -225,7 +231,7 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 </style>
 </head>
 <body>
-<header><div class="top"><h1>Rezepte <small>v0.9</small></h1><div class="nv"><nav><a href="#rezepte" id="n-list">Rezepte</a><a href="#einkauf" id="n-shop">Einkauf<span id="cartn"></span></a></nav><a href="#einstellungen" id="n-set" class="syn"><span id="syn">☁ Sync einrichten</span></a></div></div></header>
+<header><div class="top"><h1>Rezepte <small>v0.10</small></h1><div class="nv"><nav><a href="#rezepte" id="n-list">Rezepte</a><a href="#einkauf" id="n-shop">Einkauf<span id="cartn"></span></a></nav><a href="#einstellungen" id="n-set" class="syn"><span id="syn">☁ Sync einrichten</span></a></div></div></header>
 
 
 
@@ -236,7 +242,7 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 
 <script>
 {
-const VER='v0.9',KEY='rezepte.v1';
+const VER='v0.10',KEY='rezepte.v1';
 const CATS=['Vorspeise','Hauptspeise','Beilage','Dessert','Backen','Getränke','Saucen & Dips','Outdoor'];
 const MODES=['Ober-/Unterhitze','Umluft','Heißluft','Grill','Umluft + Grill','Pizzastufe','Höchste Stufe'];
 const RACKS=['','unten','Mitte','oben'];
@@ -245,10 +251,11 @@ let S={recipes:SEED,cart:[],checked:{},F:{},sort:'name',q:'',uhr:null,sc:'Rezept
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.recipes))S=Object.assign(S,d)}catch(e){}
 const migrate=()=>S.recipes.forEach(r=>{const m=/^Backen (süß|herzhaft)$/.exec(r.cat||'');if(m){r.cat='Backen';r.tags=r.tags||[];if(!r.tags.includes(m[1]))r.tags.push(m[1])}});migrate();
 const F=Object.assign({fav:[],cat:[],time:[],oven:[],tag:[]},S.F);F.cat=F.cat.filter(c=>CATS.includes(c));S.F=F;
+const FX=Object.assign({fav:[],cat:[],time:[],oven:[],tag:[]},S.FX);FX.cat=FX.cat.filter(c=>CATS.includes(c));S.FX=FX;
 let scale={},done={},draft=null,timers=[],cook=null,wl=null,actx=null,cur=()=>{},delArm=false,ie=null,fOpen=false;
 const hot=window.claude?.hot;
 const snap=()=>hot?.snapshot?.(()=>({draft,scale}));
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({recipes:S.recipes,cart:S.cart,checked:S.checked,F:S.F,sort:S.sort,uhr:S.uhr,sc:S.sc}))}catch(e){}};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({recipes:S.recipes,cart:S.cart,checked:S.checked,F:S.F,FX:S.FX,sort:S.sort,uhr:S.uhr,sc:S.sc}))}catch(e){}};
 const save=()=>{store();syncSoon()};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -283,8 +290,8 @@ const GROUPS=[
  {k:'tag',l:'Schlagwörter',o:()=>[...new Set(S.recipes.flatMap(r=>r.tags||[]))].sort((a,b)=>a.localeCompare(b,'de')),t:(r,v)=>(r.tags||[]).includes(v)}];
 const hay=r=>[r.title,(r.tags||[]).join(' '),r.cat,r.groups.flatMap(g=>g.items.map(i=>i.n)).join(' ')].join(' ').toLowerCase();
 function passes(r,skip){const q=S.q.trim().toLowerCase();if(q&&!hay(r).includes(q))return false;
- return GROUPS.every(g=>g.k===skip||!F[g.k].length||F[g.k].some(v=>g.t(r,v)));}
-const nAct=()=>GROUPS.reduce((a,g)=>a+F[g.k].length,0);
+ return GROUPS.every(g=>g.k===skip||((!F[g.k].length||F[g.k].some(v=>g.t(r,v)))&&!FX[g.k].some(v=>g.t(r,v))));}
+const nAct=()=>GROUPS.reduce((a,g)=>a+F[g.k].length+FX[g.k].length,0);
 function viewList(){
  app.innerHTML=`<div class="tools"><input id="q" type="search" placeholder="Rezept, Zutat oder Schlagwort suchen" value="${esc(S.q)}" aria-label="Rezepte durchsuchen"><button class="ghost" id="fbtn" data-act="fopen">Filter</button><label class="ghost file" for="impl">Aus Datei hinzufügen</label><input type="file" id="impl" accept=".json,application/json" multiple hidden><a class="btn" href="#neu">Rezept hinzufügen</a></div>
  <p id="lmsg" class="st" style="margin-top:8px" hidden></p>
@@ -295,13 +302,13 @@ function viewList(){
 }
 function updateList(){
  const fid=document.activeElement?.id;
- $('#fbody').innerHTML=GROUPS.map(g=>{const os=g.o();if(!os.length)return '';
-  return `<fieldset><legend>${g.l}</legend>${os.map((v,i)=>{const on=F[g.k].includes(v),n=S.recipes.filter(r=>passes(r,g.k)&&g.t(r,v)).length;
-   return `<label class="fo${!n&&!on?' dim':''}"><input type="checkbox" id="f-${g.k}-${i}" data-f="${g.k}" value="${esc(v)}"${on?' checked':''}><span>${esc(v)}</span><em>${n}</em></label>`}).join('')}</fieldset>`}).join('');
+ $('#fbody').innerHTML='<p class="fhint">1× tippen: nur das zeigen · 2×: ausblenden · 3×: zurücksetzen</p>'+GROUPS.map(g=>{const os=g.o();if(!os.length)return '';
+  return `<fieldset><legend>${g.l}</legend>${os.map((v,i)=>{const st=F[g.k].includes(v)?'in':FX[g.k].includes(v)?'ex':'',n=S.recipes.filter(r=>passes(r,g.k)&&g.t(r,v)).length;
+   return `<button type="button" class="fo ${st}${!n&&!st?' dim':''}" id="f-${g.k}-${i}" data-fc="${g.k}" data-v="${esc(v)}" aria-label="${esc(v)}: ${st==='in'?'nur das':st==='ex'?'ausgeblendet':'aus'}"><i class="bx">${st==='in'?'✓':st==='ex'?'✕':''}</i><span>${esc(v)}</span><em>${n}</em></button>`}).join('')}</fieldset>`}).join('');
  const list=S.recipes.filter(r=>passes(r)).sort(S.sort==='neu'?(a,b)=>(b.added||0)-(a.added||0):S.sort==='zeit'?(a,b)=>((total(a).s||1e9)-(total(b).s||1e9))||a.title.localeCompare(b.title,'de'):(a,b)=>a.title.localeCompare(b.title,'de'));
  const n=list.length,w=n===1?'Rezept':'Rezepte',na=nAct();
  $('#rc').textContent=`${n} ${w}`;$('#fshow').textContent=`${n} ${w} anzeigen`;$('#fbtn').textContent=na?`Filter (${na})`:'Filter';
- $('#actv').innerHTML=na?GROUPS.flatMap(g=>F[g.k].map(v=>`<button data-unf="${g.k}" data-v="${esc(v)}" aria-label="${esc(v)} entfernen">${esc(v)} ×</button>`)).join('')+'<button class="reset" data-act="freset">Alle zurücksetzen</button>':'';
+ $('#actv').innerHTML=na?GROUPS.flatMap(g=>[...F[g.k].map(v=>`<button data-unf="${g.k}" data-v="${esc(v)}" aria-label="${esc(v)} entfernen">${esc(v)} ×</button>`),...FX[g.k].map(v=>`<button class="exc" data-unf="${g.k}" data-v="${esc(v)}" aria-label="ohne ${esc(v)} entfernen">ohne ${esc(v)} ×</button>`)]).join('')+'<button class="reset" data-act="freset">Alle zurücksetzen</button>':'';
  $('#grid').innerHTML=list.map(r=>{const t=total(r),o=ovenShort(r);
   return `<a class="card" href="#r-${esc(r.id)}"><div class="ct"><span class="cat">${esc(r.cat)}</span><button class="fav${r.fav?' on':''}" data-fav="${esc(r.id)}" aria-label="Favorit">${r.fav?'★':'☆'}</button></div>
   <h3>${esc(r.title)}</h3><div class="meta">${esc(t.txt)}${o?' · Ofen '+esc(o):''}</div>
@@ -607,8 +614,9 @@ addEventListener('hashchange',()=>{if(cook)closeCook();fOpen=false;document.body
 function closeCook(){cook=null;$('#cook').hidden=true;$('#cook').innerHTML='';wake(false);document.body.style.overflow=''}
 function setF(o){fOpen=o;$('#fp')?.classList.toggle('open',o);document.body.style.overflow=o?'hidden':''}
 async function copy(txt,el){try{await navigator.clipboard.writeText(txt);el&&(el.textContent='Kopiert.')}catch(e){el&&(el.textContent='Kopieren nicht möglich.')}}
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-unf],[data-fav],[data-sc],[data-ing],[data-step],[data-timer],[data-tx],[data-cook],[data-cart],[data-cs],[data-cr],[data-ie],[data-act]');if(!t)return;const D=t.dataset;
- if(D.unf){F[D.unf]=F[D.unf].filter(v=>v!==D.v);store();updateList()}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-unf],[data-fc],[data-fav],[data-sc],[data-ing],[data-step],[data-timer],[data-tx],[data-cook],[data-cart],[data-cs],[data-cr],[data-ie],[data-act]');if(!t)return;const D=t.dataset;
+ if(D.unf){F[D.unf]=F[D.unf].filter(v=>v!==D.v);FX[D.unf]=FX[D.unf].filter(v=>v!==D.v);store();updateList()}
+ else if(D.fc){const k=D.fc,v=D.v,I=F[k],X=FX[k];if(I.includes(v)){I.splice(I.indexOf(v),1);if(k!=='fav')X.push(v)}else if(X.includes(v))X.splice(X.indexOf(v),1);else I.push(v);store();updateList()}
  else if(D.fav){e.preventDefault();const r=byId(D.fav);r.fav=!r.fav;save();cur()}
  else if(D.sc){const r=byId(rid());scale[r.id]=nf(r,fac(r),+D.sc);snap();cur()}
  else if(D.ing){done[D.ing]=!done[D.ing];t.classList.toggle('done')}
@@ -626,7 +634,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-unf]
   if(a==='pdf')makePdf(byId(rid()),t);
   else if(a==='fopen')setF(true);
   else if(a==='fclose')setF(false);
-  else if(a==='freset'){GROUPS.forEach(g=>F[g.k]=[]);S.q='';const q=$('#q');if(q)q.value='';store();updateList()}
+  else if(a==='freset'){GROUPS.forEach(g=>{F[g.k]=[];FX[g.k]=[]});S.q='';const q=$('#q');if(q)q.value='';store();updateList()}
   else if(a==='ie-x'){ie=null;cur()}
   else if(a==='ie-del'){saveIE(ie,null,true)}
   else if(a==='add-time'){readForm();draft.times.push({l:'',m:''});cur()}
