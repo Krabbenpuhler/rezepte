@@ -1,6 +1,6 @@
 // Rezepte Service Worker: Seite offline verfügbar halten.
 // Online wird immer die neueste Fassung geladen (Netz zuerst), offline die gespeicherte.
-const C = 'rezepte-v0.11';
+const C = 'rezepte-v0.12';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './jspdf.umd.min.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(FILES)));

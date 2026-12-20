@@ -213,7 +213,8 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 .ing li.hl{background:#F2B70530;box-shadow:inset 3px 0 var(--ac);font-weight:600}
 .ck .ing li{padding-left:6px;padding-right:6px}
 .st-h{display:block;font-weight:600}
-.ck-nav{display:flex;gap:8px}.ck-nav button{flex:1}.ck-nav button:disabled{opacity:.4}
+.ck-nav{display:flex;gap:8px}
+@media(max-width:759px){.ck-nav{order:1}.ck-grid{order:2}.ck-nav button{min-height:46px}}.ck-nav button{flex:1}.ck-nav button:disabled{opacity:.4}
 
 @media(max-width:700px){
  header{padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px}
@@ -232,7 +233,7 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 </style>
 </head>
 <body>
-<header><div class="top"><h1>Rezepte <small>v0.11</small></h1><div class="nv"><nav><a href="#rezepte" id="n-list">Rezepte</a><a href="#einkauf" id="n-shop">Einkauf<span id="cartn"></span></a></nav><a href="#einstellungen" id="n-set" class="syn"><span id="syn">☁ Sync einrichten</span></a></div></div></header>
+<header><div class="top"><h1>Rezepte <small>v0.12</small></h1><div class="nv"><nav><a href="#rezepte" id="n-list">Rezepte</a><a href="#einkauf" id="n-shop">Einkauf<span id="cartn"></span></a></nav><a href="#einstellungen" id="n-set" class="syn"><span id="syn">☁ Sync einrichten</span></a></div></div></header>
 
 
 
@@ -243,7 +244,7 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 
 <script>
 {
-const VER='v0.11',KEY='rezepte.v1';
+const VER='v0.12',KEY='rezepte.v1';
 const CATS=['Vorspeise','Hauptspeise','Beilage','Dessert','Backen','Getränke','Saucen & Dips','Outdoor'];
 const MODES=['Ober-/Unterhitze','Umluft','Heißluft','Grill','Umluft + Grill','Pizzastufe','Höchste Stufe'];
 const RACKS=['','unten','Mitte','oben'];
