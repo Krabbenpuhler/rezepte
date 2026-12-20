@@ -148,7 +148,8 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 .steps li.done p{opacity:.4;text-decoration:line-through}
 .tms{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tm{background:var(--card);border:1px solid var(--sp);border-radius:6px;padding:.2em .6em;font-size:.85rem;font-weight:600;min-height:32px;text-decoration:none;color:inherit;display:inline-flex;align-items:center}
-.tm.uhr{border-color:var(--line);font-weight:400}
+.tm.uhr{background:var(--ac);border-color:var(--ac);color:#15302B;font-weight:700;font-size:.95rem;min-height:40px;padding:.3em .9em}
+.tm.sec{border-color:var(--line);font-weight:400}
 .btn.big{font-weight:700;font-size:1.05rem;padding:.55em 1.2em;min-height:46px;background:var(--ac);border-color:var(--ac);color:#15302B}
 .btn.big:hover{filter:brightness(1.05)}
 @media(max-width:700px){.rh>.row{width:100%}.rh .btn.big{flex:1 1 100%;order:-1}}
@@ -231,7 +232,7 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 </style>
 </head>
 <body>
-<header><div class="top"><h1>Rezepte <small>v0.10</small></h1><div class="nv"><nav><a href="#rezepte" id="n-list">Rezepte</a><a href="#einkauf" id="n-shop">Einkauf<span id="cartn"></span></a></nav><a href="#einstellungen" id="n-set" class="syn"><span id="syn">☁ Sync einrichten</span></a></div></div></header>
+<header><div class="top"><h1>Rezepte <small>v0.11</small></h1><div class="nv"><nav><a href="#rezepte" id="n-list">Rezepte</a><a href="#einkauf" id="n-shop">Einkauf<span id="cartn"></span></a></nav><a href="#einstellungen" id="n-set" class="syn"><span id="syn">☁ Sync einrichten</span></a></div></div></header>
 
 
 
@@ -242,7 +243,7 @@ main{max-width:900px;margin:auto;padding:12px 16px 120px}
 
 <script>
 {
-const VER='v0.10',KEY='rezepte.v1';
+const VER='v0.11',KEY='rezepte.v1';
 const CATS=['Vorspeise','Hauptspeise','Beilage','Dessert','Backen','Getränke','Saucen & Dips','Outdoor'];
 const MODES=['Ober-/Unterhitze','Umluft','Heißluft','Grill','Umluft + Grill','Pizzastufe','Höchste Stufe'];
 const RACKS=['','unten','Mitte','oben'];
@@ -277,7 +278,7 @@ function total(r){const k=(r.times||[]).filter(t=>has(t.m));const s=k.reduce((a,
  return {s,op,txt:s?fmin(s)+(op?' +':''):'Zeit offen'};}
 const ovenShort=r=>r.oven&&r.oven.length?(r.oven[0].t?r.oven[0].t+' °C':r.oven[0].mode):'';
 const uhrLink=m=>`shortcuts://run-shortcut?name=${encodeURIComponent(S.sc||'Rezept-Timer')}&input=text&text=${m}`;
-const timerBtns=(m,label)=>`<div class="tms"><button class="tm" data-timer="${m}" data-label="${esc(label)}">Timer ${m} Min</button>${showUhr()?`<a class="tm uhr" href="${esc(uhrLink(m))}">In Uhr-App</a>`:''}</div>`;
+const timerBtns=(m,label)=>showUhr()?`<div class="tms"><a class="tm uhr" href="${esc(uhrLink(m))}">Uhr-App · ${m} Min starten</a><button class="tm sec" data-timer="${m}" data-label="${esc(label)}">nur in der App</button></div>`:`<div class="tms"><button class="tm" data-timer="${m}" data-label="${esc(label)}">Timer ${m} Min</button></div>`;
 
 /* ---------- Übersicht mit Filter ---------- */
 const TB=['bis 30 Min','30 bis 60 Min','über 60 Min','Zeit offen'];
